@@ -11,16 +11,13 @@ import {
   Card,
   Flex,
   Breadcrumbs,
-  Link as UIKitLink,
   LinkExternal,
   ButterflyLoader,
-  Image,
   useMatchBreakpoints,
 } from '@glide-finance/uikit'
 import Page1 from 'components/Layout/Page1'
 import { getBscScanLink } from 'utils'
 import truncateHash from 'utils/truncateHash'
-import useCMCLink from 'views/Info/hooks/useCMCLink'
 import { CurrencyLogo } from 'views/Info/components/CurrencyLogo'
 import { formatAmount } from 'views/Info/utils/formatInfoNumbers'
 import Percent from 'views/Info/components/Percent'
@@ -51,15 +48,6 @@ const ContentLayout = styled.div`
   }
 `
 
-const StyledCMCLink = styled(UIKitLink)`
-  width: 24px;
-  height: 24px;
-  margin-right: 8px;
-
-  & :hover {
-    opacity: 0.8;
-  }
-`
 const DEFAULT_TIME_WINDOW: Duration = { weeks: 4 }
 
 const TokenPage: React.FC<RouteComponentProps<{ address: string }>> = ({
@@ -77,8 +65,6 @@ const TokenPage: React.FC<RouteComponentProps<{ address: string }>> = ({
 
   // In case somebody pastes checksummed address into url (since GraphQL expects lowercase address)
   const address = routeAddress.toLowerCase()
-
-  const cmcLink = useCMCLink(address)
 
   const tokenData = useTokenData(address)
   const poolsForToken = usePoolsForToken(address)
@@ -141,11 +127,6 @@ const TokenPage: React.FC<RouteComponentProps<{ address: string }>> = ({
                 <LinkExternal mr="8px" color="primary" href={getBscScanLink(address, 'address')}>
                   {t('View on explorer')}
                 </LinkExternal>
-                {/* {cmcLink && (
-                  <StyledCMCLink href={cmcLink} rel="noopener noreferrer nofollow" target="_blank">
-                    <Image src="/images/CMC-logo.svg" height={22} width={22} alt={t('View token on CoinMarketCap')} />
-                  </StyledCMCLink>
-                )} */}
                 <SaveIcon fill={watchlistTokens.includes(address)} onClick={() => addWatchlistToken(address)} />
               </Flex>
             </Flex>

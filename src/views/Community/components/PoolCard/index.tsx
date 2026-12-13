@@ -15,7 +15,6 @@ const PoolCard: React.FC<{ pool: Community; account: string }> = ({ pool, accoun
   const { sousId, stakingToken, earningToken, pairToken, isFinished, userData } = pool
   const { t } = useTranslation()
   const stakedBalance = userData?.stakedBalance ? new BigNumber(userData.stakedBalance) : BIG_ZERO
-  const accountHasStakedBalance = stakedBalance.gt(0)
 
   return (
     // <StyledCard

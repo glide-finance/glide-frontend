@@ -7,8 +7,8 @@ export const SNAPSHOT_API = `${SNAPSHOT_BASE_URL}/graphql`
 export const SNAPSHOT_HUB_API = `${SNAPSHOT_BASE_URL}/api/message`
 export const BITQUERY_API = 'https://graphql.bitquery.io'
 
-export const BRIDGE_FAUCET_API = 'https://api.glidefinance.io'
-
-export const INFO_CLIENT = 'https://api.glidefinance.io/subgraphs/name/glide/exchange'
-export const BLOCKS_CLIENT = 'https://api.glidefinance.io/subgraphs/name/glide/blocks'
-// export const BLOCKS_CLIENT = 'https://elastos-graph.elk.finance/subgraphs/name/elkfinance/elastos-blocks'
+// Optional services. Leave these unset while the hosted API is offline.
+export const BRIDGE_FAUCET_API = process.env.REACT_APP_GLIDE_FAUCET_API
+const analytics = process.env.REACT_APP_GLIDE_ANALYTICS_API
+export const INFO_CLIENT = analytics && `${analytics}/subgraphs/name/glide/exchange`
+export const BLOCKS_CLIENT = analytics && `${analytics}/subgraphs/name/glide/blocks`

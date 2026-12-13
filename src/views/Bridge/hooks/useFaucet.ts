@@ -15,7 +15,7 @@ export const useCheckFaucetStatus = (currency, valid, destination) => {
 
   useEffect(() => {
     const checkFaucetStatus = async () => {
-      if (!valid) {
+      if (!BRIDGE_FAUCET_API || !valid) {
         setIsFaucetAvailable(false)
         return
       }
@@ -52,6 +52,7 @@ export const callBridgeFaucet = async (
   toastError: any,
   t: any,
 ) => {
+  if (!BRIDGE_FAUCET_API) return
   try {
     const responseGet = await fetch(`${BRIDGE_FAUCET_API}/faucet/${destAddress}`)
     // console.log('response', responseGet)

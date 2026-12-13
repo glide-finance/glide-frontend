@@ -86,7 +86,7 @@ export default function Pool() {
   return (
     <GradientPage>
       <AppBody>
-        <GradientHeader title={t('Your Liquidity')} subtitle={t('Deconstruct LP tokens')} />
+        <GradientHeader title={t('Your Liquidity')} subtitle={t('Add or remove liquidity')} />
         <Body>
           {renderBody()}
           {account && !v2IsLoading && (

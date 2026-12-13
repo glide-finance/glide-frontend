@@ -3,7 +3,6 @@ import { useRouteMatch, Link } from 'react-router-dom'
 import styled from 'styled-components'
 import { ButtonMenu, ButtonMenuItem, Toggle, Text, NotificationDot } from '@glide-finance/uikit'
 import { useTranslation } from 'contexts/Localization'
-// import ToggleView, { ViewMode } from './ToggleView/ToggleView'
 
 const ToggleWrapper = styled.div`
   display: flex;
@@ -51,11 +50,10 @@ const Wrapper = styled.div`
   }
 `
 
-const PoolTabButtons = ({ stakedOnly, setStakedOnly, hasStakeInFinishedPools, viewMode, setViewMode }) => {
+const PoolTabButtons = ({ stakedOnly, setStakedOnly, hasStakeInFinishedPools }) => {
   const { url, isExact } = useRouteMatch()
   const { t } = useTranslation()
 
-  // const viewModeToggle = <ToggleView viewMode={viewMode} onToggle={(mode: ViewMode) => setViewMode(mode)} />
 
   const liveOrFinishedSwitch = (
     <Wrapper>
@@ -81,7 +79,6 @@ const PoolTabButtons = ({ stakedOnly, setStakedOnly, hasStakeInFinishedPools, vi
 
   return (
     <ViewControls>
-      {/* {viewModeToggle} */}
       {stakedOnlySwitch}
       {liveOrFinishedSwitch}
     </ViewControls>

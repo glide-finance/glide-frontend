@@ -44,34 +44,6 @@ const pools: PoolConfig[] = [
     isFinished: true,
   },
   {
-    // PhantzGlideStake
-    sousId: 3,
-    stakingToken: tokens.glide,
-    earningToken: tokens.glide,
-    contractAddress: {
-      20: '0xbe080A1Fee90c12fC7F308590DC56929E407aA6E',
-    },
-    poolCategory: PoolCategory.COMMUNITY,
-    harvest: true,
-    tokenPerBlock: '0',
-    sortOrder: 999,
-    isFinished: true,
-  },
-  {
-    // PhantzGlideStakeV2
-    sousId: 4,
-    stakingToken: tokens.glide,
-    earningToken: tokens.glide,
-    contractAddress: {
-      20: '0x6be4661405096e1dEEC1eD03250bB9d38aeA0804',
-    },
-    poolCategory: PoolCategory.COMMUNITY,
-    harvest: true,
-    tokenPerBlock: '0',
-    sortOrder: 999,
-    isFinished: false,
-  },
-  {
     sousId: 5,
     stakingToken: tokens.glide,
     earningToken: tokens.mtrl,

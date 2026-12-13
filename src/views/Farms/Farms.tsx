@@ -429,7 +429,7 @@ const Farms: React.FC = () => {
                 {t('Deposit LP tokens to earn')}
               </Heading>
             </Flex>
-            {chainId === 20 && Number(GLIDE_START_BLOCK.toString()) - currentBlock + 30000 > 0 && (
+            {chainId === 20 && currentBlock > 0 && Number(GLIDE_START_BLOCK.toString()) - currentBlock + 30000 > 0 && (
               <Flex flex="1" height="fit-content" justifyContent="center" alignItems="center" mt={['24px', null, '0']}>
                 <CountdownCard currentBlock={currentBlock} targetBlock={Number(GLIDE_START_BLOCK.toString())} />
               </Flex>
@@ -488,7 +488,7 @@ const Farms: React.FC = () => {
             </LabelWrapper>
           </FilterContainer>
         </ControlContainer>
-        {chainId !== 20 && (
+        {account && chainId !== 20 && (
           <ConnectContainer justifyContent="center">
             <Button
               onClick={() => {

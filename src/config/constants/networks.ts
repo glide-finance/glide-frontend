@@ -17,8 +17,8 @@ export const BRIDGE_NETWORKS = {
       symbol: 'ela',
       decimals: 18,
     },
-    rpcUrls: ['https://api.elastos.io/esc', 'https://rpc.glidefinance.io/'],
-    blockExplorerUrls: ['https://esc.elastios.io'],
+    rpcUrls: ['https://api.elastos.io/esc', 'https://esc.elasafe.com'],
+    blockExplorerUrls: ['https://esc.elastos.io'],
   },
   1: {
     chainId: `0x1`,

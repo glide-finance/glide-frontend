@@ -4,21 +4,12 @@ import { ResetCSS } from '@glide-finance/uikit'
 import BigNumber from 'bignumber.js'
 import useEagerConnect from 'hooks/useEagerConnect'
 import { usePollBlockNumber } from 'state/block/hooks'
-import { usePollFarmsData } from 'state/farms/hooks'
-// import { usePollCoreFarmData } from 'state/farms/hooks'
-// import { useFetchProfile } from 'state/profile/hooks'
-import { DatePickerPortal } from 'components/DatePicker'
 import GlobalStyle from './style/Global'
 import Menu from './components/Menu'
 import SuspenseWithChunkError from './components/SuspenseWithChunkError'
-import { ToastListener, ToastsContext, ToastsProvider } from './contexts/ToastsContext'
+import { ToastListener } from './contexts/ToastsContext'
 import PageLoader from './components/Loader/PageLoader'
-// import EasterEgg from './components/EasterEgg'
 import history from './routerHistory'
-// Views included in the main bundle
-import Pools from './views/Pools'
-import LiquidStaking from './views/LiquidStaking'
-import Community from './views/Community'
 import Swap from './views/Swap'
 import {
   RedirectDuplicateTokenIds,
@@ -28,32 +19,17 @@ import {
 import RedirectOldRemoveLiquidityPathStructure from './views/RemoveLiquidity/redirects'
 import { RedirectPathToSwapOnly, RedirectToSwap } from './views/Swap/redirects'
 
-// Route-based code splitting
-// Only pool is included in the main bundle because of it's the most visited page
-const Home = lazy(() => import('./views/Home'))
 const Farms = lazy(() => import('./views/Farms'))
+const Pools = lazy(() => import('./views/Pools'))
+const Community = lazy(() => import('./views/Community'))
 const Bridge = lazy(() => import('./views/Bridge'))
-// const FarmAuction = lazy(() => import('./views/FarmAuction'))
-// const Lottery = lazy(() => import('./views/Lottery'))
-// const Ifos = lazy(() => import('./views/Ifos'))
 const Info = lazy(() => import('./views/Info'))
-const NotFound = lazy(() => import('./views/NotFound'))
-// const Collectibles = lazy(() => import('./views/Collectibles'))
-// const Teams = lazy(() => import('./views/Teams'))
-// const Team = lazy(() => import('./views/Teams/Team'))
-// const Profile = lazy(() => import('./views/Profile'))
-// const TradingCompetition = lazy(() => import('./views/TradingCompetition'))
-// const Predictions = lazy(() => import('./views/Predictions'))
-// const Voting = lazy(() => import('./views/Voting'))
-// const Proposal = lazy(() => import('./views/Voting/Proposal'))
-// const CreateProposal = lazy(() => import('./views/Voting/CreateProposal'))
 const AddLiquidity = lazy(() => import('./views/AddLiquidity'))
-const stELA = lazy(() => import('./views/LiquidStaking'))
+const Withdrawals = lazy(() => import('./views/Withdrawals'))
 const Liquidity = lazy(() => import('./views/Pool'))
 const PoolFinder = lazy(() => import('./views/PoolFinder'))
 const RemoveLiquidity = lazy(() => import('./views/RemoveLiquidity'))
 
-// This config is required for number formatting
 BigNumber.config({
   EXPONENTIAL_AT: 1000,
   DECIMAL_PLACES: 80,
@@ -61,10 +37,7 @@ BigNumber.config({
 
 const App: React.FC = () => {
   useEagerConnect()
-  // useFetchProfile()
   usePollBlockNumber()
-  // usePollCoreFarmData()
-  usePollFarmsData()
 
   return (
     <Router history={history}>
@@ -73,109 +46,45 @@ const App: React.FC = () => {
       <Menu>
         <SuspenseWithChunkError fallback={<PageLoader />}>
           <Switch>
-            <Route path="/" exact>
-              <Home />
-            </Route>
-            {/* <Route exact path="/farms/auction">
-              <FarmAuction />
-            </Route> */}
-            <Route path="/farms">
-              <Farms />
-            </Route>
-            <Route path="/pools">
-              <Pools />
-            </Route>
-            <Route path="/stela">
-              <LiquidStaking />
-            </Route>
-            <Route path="/community">
-              <Community />
-            </Route>
-            <Route path="/liquid-staking">
-              <LiquidStaking />
-            </Route>
-            <Route path="/bridge">
-              <Bridge />
-            </Route>
-            {/* <Route path="/lottery">
-              <Lottery />
-            </Route> */}
-            {/* <Route path="/ifo">
-              <Ifos />
-            </Route> */}
-            {/* <Route path="/collectibles">
-              <Collectibles />
-            </Route> */}
-            {/* <Route exact path="/teams">
-              <Teams />
-            </Route> */}
-            {/* <Route path="/teams/:id">
-              <Team />
-            </Route> */}
-            {/* <Route path="/profile">
-              <Profile />
-            </Route> */}
-            {/* <Route path="/competition">
-              <TradingCompetition />
-            </Route> */}
-            {/* <Route path="/prediction">
-              <Predictions />
-            </Route> */}
-            {/* <Route exact path="/voting">
-              <Voting />
-            </Route> */}
-            {/* <Route exact path="/voting/proposal/create">
-              <CreateProposal />
-            </Route> */}
-            {/* <Route path="/voting/proposal/:id">
-              <Proposal />
-            </Route> */}
+            <Route exact path="/swap" component={Swap} />
+            <Route exact path="/swap/:outputCurrency" component={RedirectToSwap} />
+            <Route exact path={['/', '/send']} component={RedirectPathToSwapOnly} />
 
-            {/* Info pages */}
-            <Route path="/info">
-              <Info />
-            </Route>
+            <Route path="/farms" component={Farms} />
+            <Route path="/pools" component={Pools} />
+            <Route path="/community" component={Community} />
+            <Route path="/bridge" component={Bridge} />
+            <Route path="/info" component={Info} />
+            <Redirect from="/staking" to="/pools" />
+            <Redirect from="/sugar" to="/pools" />
+            <Redirect from="/phantz" to="/pools" />
 
-            {/* Using this format because these components use routes injected props. We need to rework them with hooks */}
-            <Route exact strict path="/swap" component={Swap} />
-            <Route exact strict path="/swap/:outputCurrency" component={RedirectToSwap} />
-            <Route exact strict path="/send" component={RedirectPathToSwapOnly} />
-            <Route exact strict path="/find" component={PoolFinder} />
-            <Route exact strict path="/liquidity" component={Liquidity} />
-            <Route exact strict path="/create" component={RedirectToAddLiquidity} />
+            <Route exact path="/withdrawals" component={Withdrawals} />
+            <Redirect from="/stela" to="/withdrawals" />
+            <Redirect from="/liquid-staking" to="/withdrawals" />
+
+            <Route exact path="/create" component={RedirectToAddLiquidity} />
             <Route exact path="/add" component={AddLiquidity} />
-            <Route exact path="/add/:currencyIdA" component={RedirectOldAddLiquidityPathStructure} />
-            <Route exact path="/add/:currencyIdA/:currencyIdB" component={RedirectDuplicateTokenIds} />
-            <Route exact path="/create" component={AddLiquidity} />
-            <Route exact path="/create/:currencyIdA" component={RedirectOldAddLiquidityPathStructure} />
-            <Route exact path="/create/:currencyIdA/:currencyIdB" component={RedirectDuplicateTokenIds} />
-            <Route exact strict path="/remove/:tokens" component={RedirectOldRemoveLiquidityPathStructure} />
-            <Route exact strict path="/remove/:currencyIdA/:currencyIdB" component={RemoveLiquidity} />
-
-            {/* Redirect */}
-            <Route path="/pool">
-              <Redirect to="/liquidity" />
-            </Route>
-            <Route path="/staking">
-              <Redirect to="/pools" />
-            </Route>
-            <Route path="/liquid-staking">
-              <Redirect to="/stela" />
-            </Route>
-            <Route path="/sugar">
-              <Redirect to="/pools" />
-            </Route>
-            {/* <Route path="/nft">
-              <Redirect to="/collectibles" />
-            </Route> */}
-
-            {/* 404 */}
-            <Route component={NotFound} />
+            <Route
+              exact
+              path={['/add/:currencyIdA', '/create/:currencyIdA']}
+              component={RedirectOldAddLiquidityPathStructure}
+            />
+            <Route
+              exact
+              path={['/add/:currencyIdA/:currencyIdB', '/create/:currencyIdA/:currencyIdB']}
+              component={RedirectDuplicateTokenIds}
+            />
+            <Route exact path="/find" component={PoolFinder} />
+            <Route exact path="/liquidity" component={Liquidity} />
+            <Route exact path="/remove/:tokens" component={RedirectOldRemoveLiquidityPathStructure} />
+            <Route exact path="/remove/:currencyIdA/:currencyIdB" component={RemoveLiquidity} />
+            <Redirect from="/pool" to="/liquidity" />
+            <Redirect to="/swap" />
           </Switch>
         </SuspenseWithChunkError>
       </Menu>
       <ToastListener />
-      <DatePickerPortal />
     </Router>
   )
 }

@@ -1,7 +1,7 @@
 {
   "short_name": "Glide Finance",
   "name": "Glide",
-  "description": "Farm GLIDE with Glide LP Tokens",
+  "description": "Swap tokens, provide liquidity and farm GLIDE on Elastos Smart Chain.",
   "homepage_url": "https://glidefinance.io",
   "start_url": ".",
   "display": "standalone",

@@ -14,13 +14,10 @@ import {
   useFetchCakeVault,
   useFetchDividendPool,
   useFetchMaterialPool,
-  useFetchPhantzPool,
-  useFetchPhantzV2Pool,
   useCakeVault,
   useDividendPool,
   useMaterialPool,
 } from 'state/pools/hooks'
-import { useGetCollectibles } from 'state/collectibles/hooks'
 // import tokens from 'config/constants/tokens'
 import { usePollFarmsData } from 'state/farms/hooks'
 // import { latinise } from 'utils/latinise'
@@ -32,16 +29,15 @@ import PageHeader from 'components/PageHeader'
 // import { OptionProps } from 'components/Select/Select'
 // import { Pool } from 'state/types'
 import Loading from 'components/Loading'
+import PhantzClaims from '../Withdrawals/PhantzClaims'
 import PoolCard from './components/PoolCard'
 import CakeVaultCard from './components/CakeVaultCard'
 import DividendPoolCard from './components/DividendPoolCard'
 import MaterialPoolCard from './components/MaterialPoolCard'
-import PhantzPoolCard from './components/PhantzPoolCard'
 import PoolTabButtons from './components/PoolTabButtons'
 import BountyCard from './components/BountyCard'
 // import HelpButton from './components/HelpButton'
 // import PoolsTable from './components/PoolsTable/PoolsTable'
-import { ViewMode } from './components/ToggleView/ToggleView'
 // import { getAprData, getCakeVaultEarnings } from './helpers'
 
 const CardLayout = styled(FlexLayout)`
@@ -105,7 +101,6 @@ const Pools: React.FC = () => {
   const [numberOfPoolsVisible, setNumberOfPoolsVisible] = useState(NUMBER_OF_POOLS_VISIBLE)
   const [observerIsSet, setObserverIsSet] = useState(false)
   const loadMoreRef = useRef<HTMLDivElement>(null)
-  const [viewMode, setViewMode] = usePersistState(ViewMode.TABLE, { localStorageKey: 'glide_pool_view' })
   // const [searchQuery, setSearchQuery] = useState('')
   // const [sortOption, setSortOption] = useState('hot')
   const chosenPoolsLength = useRef(0)
@@ -122,30 +117,20 @@ const Pools: React.FC = () => {
   const accountHasVaultShares = userShares && userShares.gt(0)
   const accountHasDividendPoolStake = stakedBalance && stakedBalance.gt(0)
   const accountHasMaterialPoolStake = materialStakedBalance && materialStakedBalance.gt(0)
-  const accountHasPhantzPoolStake = false // account status handled down stream by component
-  const accountHasPhantzV2PoolStake = true
   // const performanceFeeAsDecimal = performanceFee && performanceFee / 100
 
   const pools = useMemo(() => {
     const cakePool = poolsWithoutAutoVault.find((pool) => pool.sousId === 0)
     const dividendPool = poolsWithoutAutoVault.find((pool) => pool.sousId === 1)
     const materialPool = poolsWithoutAutoVault.find((pool) => pool.sousId === 2)
-    const phantzPool = poolsWithoutAutoVault.find((pool) => pool.sousId === 3)
-    const phantzV2Pool = poolsWithoutAutoVault.find((pool) => pool.sousId === 4)
     const cakeAutoVault = { ...cakePool, isAutoVault: true }
     const cakeDividendPool = { ...dividendPool, isDividendPool: true }
     const materialStakingPool = { ...materialPool, isMaterialPool: true }
-    const stakePhantzPool = { ...phantzPool, isPhantzPool: true }
-    const stakePhantzV2Pool = { ...phantzV2Pool, isPhantzV2Pool: true }
     return [
       cakeDividendPool,
       cakeAutoVault,
-      ...poolsWithoutAutoVault.filter(
-        (pool) => pool.sousId !== 1 && pool.sousId !== 2 && pool.sousId !== 3 && pool.sousId !== 4,
-      ),
+      ...poolsWithoutAutoVault.filter((pool) => pool.sousId !== 1 && pool.sousId !== 2),
       materialStakingPool,
-      stakePhantzPool,
-      stakePhantzV2Pool,
     ]
   }, [poolsWithoutAutoVault])
 
@@ -163,20 +148,12 @@ const Pools: React.FC = () => {
         if (pool.isMaterialPool) {
           return accountHasMaterialPoolStake
         }
-        if (pool.isPhantzPool) {
-          return accountHasPhantzPoolStake
-        }
-        if (pool.isPhantzV2Pool) {
-          return accountHasPhantzV2PoolStake
-        }
         return pool.userData && new BigNumber(pool.userData.stakedBalance).isGreaterThan(0)
       }),
     [
       finishedPools,
       accountHasVaultShares,
       accountHasDividendPoolStake,
-      accountHasPhantzPoolStake,
-      accountHasPhantzV2PoolStake,
       accountHasMaterialPoolStake,
     ],
   )
@@ -192,20 +169,12 @@ const Pools: React.FC = () => {
         if (pool.isMaterialPool) {
           return accountHasMaterialPoolStake
         }
-        if (pool.isPhantzPool) {
-          return accountHasPhantzPoolStake
-        }
-        if (pool.isPhantzV2Pool) {
-          return accountHasPhantzV2PoolStake
-        }
         return pool.userData && new BigNumber(pool.userData.stakedBalance).isGreaterThan(0)
       }),
     [
       openPools,
       accountHasVaultShares,
       accountHasDividendPoolStake,
-      accountHasPhantzPoolStake,
-      accountHasPhantzV2PoolStake,
       accountHasMaterialPoolStake,
     ],
   )
@@ -214,8 +183,6 @@ const Pools: React.FC = () => {
   usePollFarmsData()
   useFetchDividendPool()
   useFetchMaterialPool()
-  useFetchPhantzPool()
-  useFetchPhantzV2Pool()
   useFetchCakeVault()
   useFetchPublicPoolsData()
 
@@ -318,10 +285,6 @@ const Pools: React.FC = () => {
           <CakeVaultCard key="auto-cake" pool={pool} showStakedOnly={stakedOnly} />
         ) : pool.isMaterialPool ? (
           <MaterialPoolCard key="material-pool" pool={pool} showStakedOnly={stakedOnly} />
-        ) : pool.isPhantzPool ? (
-          <PhantzPoolCard key="phantz-pool" pool={pool} showStakedOnly={stakedOnly} version="V1" />
-        ) : pool.isPhantzV2Pool ? (
-          <PhantzPoolCard key="phantzV2-pool" pool={pool} showStakedOnly={stakedOnly} version="V2" />
         ) : (
           <PoolCard key={pool.sousId} pool={pool} account={account} />
         ),
@@ -353,13 +316,12 @@ const Pools: React.FC = () => {
             </Flex>
           </Flex>
         </PageHeader>
+        {account && chainId === 20 && <PhantzClaims key={account} account={account} />}
         <PoolControls>
           <PoolTabButtons
             stakedOnly={stakedOnly}
             setStakedOnly={setStakedOnly}
             hasStakeInFinishedPools={hasStakeInFinishedPools}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
           />
           {/* <FilterContainer>
             <LabelWrapper>
@@ -408,7 +370,7 @@ const Pools: React.FC = () => {
             <Loading />
           </Flex>
         )}
-        {chainId !== 20 && (
+        {account && chainId !== 20 && (
           <ConnectContainer justifyContent="center">
             <Button
               onClick={() => {
@@ -419,7 +381,6 @@ const Pools: React.FC = () => {
             </Button>
           </ConnectContainer>
         )}
-        {/* {viewMode === ViewMode.CARD ? cardLayout : tableLayout} */}
         {cardLayout}
         <div ref={loadMoreRef} />
         {/* <Image

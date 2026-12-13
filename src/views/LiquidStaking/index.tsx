@@ -1,151 +1,109 @@
-import React, { useMemo, useState } from 'react'
-import styled from 'styled-components'
-import { Text, Flex, CardBody, CardFooter, Button, AddIcon, Heading, LinkExternal } from '@glide-finance/uikit'
-import { RowBetween, RowFixed } from 'components/Layout/Row'
+import React, { useState } from 'react'
+import { Button, Flex, Input, Text } from '@glide-finance/uikit'
+import { BigNumber, utils } from 'ethers'
 import { useTranslation } from 'contexts/Localization'
-import useActiveWeb3React from 'hooks/useActiveWeb3React'
-import Page from 'components/Layout/Page'
-import { usePriceBnbUsdc } from 'state/farms/hooks'
-import { getBalanceAmount, formatNumber } from 'utils/formatBalance'
-import { useStelaTotalSupply } from 'hooks/useTokenBalance'
-import { useFetchClaimStatus, useFetchEpochTimer, EPOCH_TIME } from './hooks/useFetchClaimStatus'
-import { useFetchExchangeRate } from './hooks/useFetchExchangeRate'
-import { GradientHeader, AppBody } from '../../components/App'
-import LiquidStakingWidget from './components/LiquidStakingWidget'
-import FAQ from './components/FAQ'
+import { getLiquidStakingContract } from 'utils/contractHelpers'
+import { getLiquidStakingAddress, getStelaAddress } from 'utils/addressHelpers'
+import liquidStaking from 'config/abi/liquidStaking.json'
+import multicall from 'utils/multicall'
+import useWithdrawal from '../Withdrawals/useWithdrawal'
+import { splitTickets, unstakeAmount } from './tickets'
 
-const Body = styled(CardBody)`
-  background-color: ${({ theme }) => theme.colors.backgroundAlt};
-`
+async function readStaking(account: string) {
+  const address = getLiquidStakingAddress()
+  const [requests, ready, [epoch], [onHold], [rate], [balance]] = await multicall(
+    [...liquidStaking, 'function balanceOf(address) view returns (uint256)'],
+    [
+      { address, name: 'withdrawRequests', params: [account] },
+      { address, name: 'withdrawReady', params: [account] },
+      { address, name: 'currentEpoch' },
+      { address, name: 'onHold' },
+      { address, name: 'exchangeRate' },
+      { address: getStelaAddress(), name: 'balanceOf', params: [account] },
+    ],
+  )
+  return { ...splitTickets(requests, ready, epoch, onHold), rate, balance }
+}
 
-const Grid = styled.div`
-  display: grid;
-  grid-gap: 16px 8px;
-  grid-template-columns: repeat(1, auto);
-  justify-content: center;
+const Amount = ({ label, amount }: { label: string; amount: BigNumber }) => (
+  <Flex justifyContent="space-between" flexWrap="wrap" mb="8px">
+    <Text color="textSubtle" fontSize="14px">
+      {label}
+    </Text>
+    <Text fontSize="14px">{utils.formatEther(amount)} ELA</Text>
+  </Flex>
+)
 
-  ${({ theme }) => theme.mediaQueries.md} {
-    grid-gap: 32px;
-    grid-template-columns: repeat(4, auto);
-    padding: 0 16px;
-    justify-content: space-between;
-  }
-`
-
-const StatBox = styled(Flex)`
-  flex-direction: column;
-  flex-grow: 1;
-  padding: 16px;
-  color: #fff;
-  background-color: ${({ theme }) => theme.colors.backgroundAlt};
-  border-radius: 14px;
-  margin: 0 16px 16px 0;
-`
-
-export default function Pool() {
-  const { account, library, chainId } = useActiveWeb3React()
+export default function LiquidStaking({ account }: { account: string }) {
   const { t } = useTranslation()
-  const [liquidStakingTabIndex, setLiquidStakingTabIndex] = useState(0)
-  const totalSupply = useStelaTotalSupply()
-  const { exchangeRate } = useFetchExchangeRate()
-  const elaPriceUsd = usePriceBnbUsdc()
-  const { claimStatusFetched, claimStatus } = useFetchClaimStatus()
-  const { epochTimerFetched, epochTimer, epochMs } = useFetchEpochTimer()
+  const [input, setInput] = useState('')
+  const { data, failed, pending, submit } = useWithdrawal(account, readStaking)
+  if (failed) return <Text color="failure">{t('Could not load balances. Retrying…')}</Text>
+  if (!data) return <Text>{t('Loading')}</Text>
 
-  const epochPercentage = (100 - (epochMs / EPOCH_TIME) * 100).toFixed(0)
-
-  const stelaTotal = getBalanceAmount(totalSupply).toNumber() > 0 ? getBalanceAmount(totalSupply).toNumber() : 0
-  const elaPrice = elaPriceUsd.toNumber() > 0 ? elaPriceUsd.toNumber() : 0
+  const { claimable, waiting, queued, balance, rate } = data
+  const amount = unstakeAmount(input, balance)
 
   return (
-    <Page>
-      <Flex flexWrap="wrap" justifyContent="center">
-        <StatBox>
-          <Flex>
-            <Text fontSize="16px" mb="8px" color="secondary">
-              stELA/ELA price
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="24px" mb="8px" color="text">
-              {(Number(exchangeRate) / 10000).toFixed(4)} ELA
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="14px" color="textSubtle">
-              ≈ ${stelaTotal > 0 ? (elaPrice * (Number(exchangeRate) / 10000)).toFixed(2) : `0.00`}
-            </Text>
-          </Flex>
-        </StatBox>
-        <StatBox>
-          <Flex>
-            <Text fontSize="16px" mb="8px" color="secondary">
-              Total ELA staked
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="24px" mb="8px" color="text">
-              {stelaTotal > 0
-                ? `${((stelaTotal / 1000) * (Number(exchangeRate) / 10000)).toLocaleString(undefined, {
-                    maximumFractionDigits: 2,
-                  })}k`
-                : `0.00`}{' '}
-              ELA
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="14px" color="textSubtle">
-              ≈ ${stelaTotal > 0 ? formatNumber(elaPrice * Number(getBalanceAmount(totalSupply)), 0, 0) : `0.00`}
-            </Text>
-          </Flex>
-        </StatBox>
-        <StatBox>
-          <Flex>
-            <Text fontSize="16px" mb="8px" color="secondary">
-              Epoch
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="24px" mb="8px" color="text">
-              {epochPercentage}%
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="14px" color="textSubtle">
-              ETA: {epochTimer}
-            </Text>
-          </Flex>
-        </StatBox>
-        <StatBox>
-          <Flex>
-            <Text fontSize="16px" mb="8px" color="secondary">
-              APY
-            </Text>
-          </Flex>
-          <Flex>
-            <Text fontSize="24px" mb="8px" color="text">
-              ~1.00%
-            </Text>
-          </Flex>
-          <Flex>
-            {/* <LinkExternal href="https://elanodes.com" fontSize="14px" color="secondary">
-              See stats
-            </LinkExternal> */}
-            <Text fontSize="14px" color="textSubtle">
-              (Pre-DPoS 2.0)
-            </Text>
-          </Flex>
-        </StatBox>
-      </Flex>
-      <Flex justifyContent="center" mt="48px">
-        <LiquidStakingWidget
-          activeIndex={liquidStakingTabIndex}
-          setActiveIndex={(index) => setLiquidStakingTabIndex(index)}
+    <>
+      <Amount label={t('Ready to claim')} amount={claimable} />
+      {waiting.gt(0) && <Amount label={t('Awaiting funding')} amount={waiting} />}
+      {queued.gt(0) && <Amount label={t('Awaiting next epoch')} amount={queued} />}
+      <Button
+        width="100%"
+        mb="24px"
+        disabled={pending || claimable.isZero()}
+        onClick={() => submit(t('Claim ELA'), (signer) => getLiquidStakingContract(signer).withdraw(claimable))}
+      >
+        {t('Claim ELA')}
+      </Button>
+      <Text mb="8px">{t('Unstake')} stELA</Text>
+      <Flex alignItems="center">
+        <Input
+          aria-label={t('Unstake stELA')}
+          inputMode="decimal"
+          disabled={pending}
+          value={input}
+          placeholder="0.0"
+          onChange={(event) => setInput(event.target.value.replace(',', '.'))}
         />
+        <Button
+          ml="8px"
+          scale="sm"
+          variant="secondary"
+          disabled={pending || balance.isZero()}
+          onClick={() => setInput(utils.formatEther(balance))}
+        >
+          {t('Max')}
+        </Button>
       </Flex>
-      <Flex justifyContent="center" mt="48px">
-        <FAQ />
-      </Flex>
-    </Page>
+      <Text mt="8px" mb="8px" fontSize="14px" color="textSubtle">
+        {t('Balance')}: {utils.formatEther(balance)} stELA
+      </Text>
+      {amount && <Amount label={t('Estimated withdrawal')} amount={amount.mul(rate).div(10000)} />}
+      <Text fontSize="14px" color="textSubtle" mb="16px">
+        {t(
+          'Unstaking burns your stELA immediately. You can claim ELA only after the operator processes and funds the request. There is no guaranteed date.',
+        )}
+      </Text>
+      <Button
+        variant="secondary"
+        width="100%"
+        disabled={pending || !amount}
+        onClick={async () => {
+          const confirmed = await submit(t('Unstake stELA'), (signer) =>
+            getLiquidStakingContract(signer).requestWithdraw(amount),
+          )
+          if (confirmed) setInput('')
+        }}
+      >
+        {t('Unstake stELA')}
+      </Button>
+      {pending && (
+        <Text mt="8px" role="status">
+          {t('Waiting for confirmation')}
+        </Text>
+      )}
+    </>
   )
 }

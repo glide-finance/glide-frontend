@@ -1,42 +1,62 @@
 import React from 'react'
-import { Menu as UikitMenu } from '@glide-finance/uikit'
-import { languageList } from 'config/localization/languages'
+import { Link } from 'react-router-dom'
+import styled from 'styled-components'
+import { Button, Flex } from '@glide-finance/uikit'
+import { EN, ZHCN } from 'config/localization/languages'
 import { useTranslation } from 'contexts/Localization'
-import useTheme from 'hooks/useTheme'
-import { usePriceCakeUsdc, usePriceBnbUsdc } from 'state/farms/hooks'
-// import { useProfile } from 'state/profile/hooks'
-import config from './config'
+import SubNav from './SubNav'
 import UserMenu from './UserMenu'
-import GlobalSettings from './GlobalSettings'
 
-const Menu = (props) => {
-  const { isDark, toggleTheme } = useTheme()
-  const glidePriceUsd = usePriceCakeUsdc()
-  const elaPriceUsd = usePriceBnbUsdc()
-  // const { profile } = useProfile()
-  const { currentLanguage, setLanguage, t } = useTranslation()
+const Header = styled.header`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px clamp(12px, 4vw, 56px);
+
+  @media (max-width: 360px) {
+    button {
+      padding: 0 10px;
+      font-size: 14px;
+    }
+  }
+`
+
+const Brand = styled(Link)`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  color: ${({ theme }) => theme.colors.text};
+
+  @media (max-width: 420px) {
+    span {
+      display: none;
+    }
+  }
+`
+
+// The UI kit's sidebar includes a fixed social footer, even with an empty links array.
+const Menu: React.FC = ({ children }) => {
+  const { currentLanguage, setLanguage } = useTranslation()
+  const alternate = currentLanguage.code === EN.code ? ZHCN : EN
 
   return (
-    <UikitMenu
-      userMenu={<UserMenu />}
-      globalMenu={<GlobalSettings />}
-      isDark={isDark}
-      toggleTheme={toggleTheme}
-      currentLang={currentLanguage.code}
-      langs={languageList}
-      setLang={setLanguage}
-      glidePriceUsd={glidePriceUsd.toNumber()}
-      elaPriceUsd={elaPriceUsd.toNumber()}
-      links={config(t)}
-      // profile={{
-      //   username: profile?.username,
-      //   image: profile?.nft ? `/images/nfts/${profile.nft?.images.sm}` : undefined,
-      //   profileLink: '/profile',
-      //   noProfileLink: '/profile',
-      //   showPip: !profile?.username,
-      // }}
-      {...props}
-    />
+    <>
+      <Header>
+        <Brand to="/swap" aria-label="Glide Finance">
+          <img src="/logo_128x128.png" alt="" width="40" height="40" />
+          <span>Glide</span>
+        </Brand>
+        <Flex alignItems="center">
+          <Button variant="text" scale="sm" onClick={() => setLanguage(alternate)}>
+            {alternate.language}
+          </Button>
+          <UserMenu />
+        </Flex>
+      </Header>
+      <SubNav />
+      <main>{children}</main>
+    </>
   )
 }
 

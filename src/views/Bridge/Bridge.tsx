@@ -8,8 +8,6 @@ import {
   ArrowForwardIcon,
   useModal,
   AutoRenewIcon,
-  LinkExternal,
-  Image,
 } from '@glide-finance/uikit'
 // import PageHeader from 'components/PageHeader'
 import { useTranslation } from 'contexts/Localization'
@@ -17,13 +15,11 @@ import SwapWarningTokens from 'config/constants/swapWarningTokens'
 import { getAddress } from 'utils/addressHelpers'
 import { setupNetwork } from 'utils/wallet'
 import BRIDGES from 'config/constants/bridges'
-import { usePollBlockNumber } from 'state/block/hooks'
 // import useTokenBalance from '../../hooks/useTokenBalance'
 // import { useBridgeableTokens } from 'hooks/Tokens'
 import BigNumber from 'bignumber.js'
 import { useCheckMediatorApprovalStatus, useApproveMediator } from './hooks/useApprove'
 import { useCheckFaucetStatus } from './hooks/useFaucet'
-import { useCheckFees } from './hooks/useFees'
 import { useBridgeMediator } from './hooks/useBridgeMediator'
 import ConnectWalletButton from '../../components/ConnectWalletButton'
 import useActiveWeb3React from '../../hooks/useActiveWeb3React'
@@ -95,15 +91,6 @@ const ArrowContainer = styled.div`
   background-color: ${({ theme }) => theme.colors.input};
 `
 
-const ElkNotice = styled(Flex)`
-  border: 1px solid ${({ theme }) => theme.colors.failure};
-  border-radius: 16px;
-  margin-bottom: 20px;
-  padding: 16px;
-  max-width: 478px;
-  width: 100%;
-`
-
 // move to config popsicle
 const IndexMap = {
   0: 'Elastos',
@@ -134,7 +121,6 @@ const Bridge: React.FC = () => {
   const [destinationIndex, setDestinationIndex] = useState(1)
   const { account, chainId, library } = useActiveWeb3React()
   const correctChain = ChainMap[originIndex] === chainId
-  usePollBlockNumber()
 
   // const [requestedApproval, setRequestedApproval] = useState<boolean>(false)
 
@@ -353,7 +339,6 @@ const Bridge: React.FC = () => {
     ChainMap[destinationIndex],
   )
 
-  // const minTx = useCheckFees(tokenToBridge, bridgeParams, reverseBridgeParams)
 
   let minTransfer = correctParams ? bridgeParams.minTx : '0'
   let feePercent = correctParams ? bridgeParams.fee : '0'
@@ -377,27 +362,6 @@ const Bridge: React.FC = () => {
   return (
     <>
       <BridgePage>
-        {/* <Text bold color="primary" mb="8px">
-          {t(`Not the chains you're looking for? Check out Elk and bridge to Elastos from 14 different networks!`)}
-        </Text>
-        <Image src="/images/tokens/elk.svg" width={36} height={36} mr="16px" mt="0px" />
-        <LinkExternal
-          color="text"
-          href="https://app.elk.finance/?utm_source=glide&utm_medium=banner&utm_campaign=elknet&utm_id=projectpromo#/elknet"
-        >
-          {t('Elk Finance')}
-        </LinkExternal> */}
-        {/* <ElkNotice>
-          <AutoRow justify="center">
-            <Text bold color="text" mb="8px">
-              The bridge is currently paused due to the FilDA incident. Funds are safe, but transfers may not finalize
-              until the bridge has been resumed.
-            </Text>
-            <LinkExternal color="failure" href="https://twitter.com/FilDAFinance/status/1650115574314291200">
-              Follow for Updates
-            </LinkExternal>
-          </AutoRow>
-        </ElkNotice> */}
         <Body>
           <GradientHeader title={t('Bridge')} subtitle={t('Map tokens to and from the Elastos Smart Chain')} noConfig />
           <Wrapper id="bridge-page">

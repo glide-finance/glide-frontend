@@ -40,18 +40,12 @@ const fetchTopPools = async (timestamp24hAgo: number): Promise<string[]> => {
  * Fetch top addresses by volume
  */
 const useTopPoolAddresses = (): string[] => {
-  const [topPoolAddresses, setTopPoolAddresses] = useState([])
-  const [timestamp24hAgo] = getDeltaTimestamps()
+  const [topPoolAddresses, setTopPoolAddresses] = useState<string[]>([])
 
   useEffect(() => {
-    const fetch = async () => {
-      const addresses = await fetchTopPools(timestamp24hAgo)
-      setTopPoolAddresses(addresses)
-    }
-    if (topPoolAddresses.length === 0) {
-      fetch()
-    }
-  }, [topPoolAddresses, timestamp24hAgo])
+    const [timestamp24hAgo] = getDeltaTimestamps()
+    fetchTopPools(timestamp24hAgo).then(setTopPoolAddresses)
+  }, [])
 
   return topPoolAddresses
 }

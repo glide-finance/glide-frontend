@@ -16,7 +16,6 @@ import { setupNetwork } from 'utils/wallet'
 import FlexLayout from 'components/Layout/Flex'
 import Page from 'components/Layout/Page'
 import PageHeader from 'components/PageHeader'
-import SearchInput from 'components/SearchInput'
 import Select, { OptionProps } from 'components/Select/Select'
 import { Pool } from 'state/types'
 import Loading from 'components/Loading'
@@ -26,7 +25,6 @@ import DividendPoolCard from './components/DividendPoolCard'
 import PoolTabButtons from './components/PoolTabButtons'
 // import HelpButton from './components/HelpButton'
 // import PoolsTable from './components/PoolsTable/PoolsTable'
-import { ViewMode } from './components/ToggleView/ToggleView'
 import { getAprData } from './helpers'
 
 const CardLayout = styled(FlexLayout)`
@@ -90,7 +88,6 @@ const Community: React.FC = () => {
   const [numberOfPoolsVisible, setNumberOfPoolsVisible] = useState(NUMBER_OF_POOLS_VISIBLE)
   const [observerIsSet, setObserverIsSet] = useState(false)
   const loadMoreRef = useRef<HTMLDivElement>(null)
-  const [viewMode, setViewMode] = usePersistState(ViewMode.TABLE, { localStorageKey: 'glide_pool_view' })
   // const [searchQuery, setSearchQuery] = useState('')
   const [sortOption, setSortOption] = useState('apr')
   const chosenPoolsLength = useRef(0)
@@ -232,8 +229,6 @@ const Community: React.FC = () => {
             stakedOnly={stakedOnly}
             setStakedOnly={setStakedOnly}
             hasStakeInFinishedPools={hasStakeInFinishedPools}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
           />
           <FilterContainer>
             <LabelWrapper>
@@ -282,7 +277,7 @@ const Community: React.FC = () => {
             <Loading />
           </Flex>
         )}
-        {chainId !== 20 && (
+        {account && chainId !== 20 && (
           <ConnectContainer justifyContent="center">
             <Button
               onClick={() => {
@@ -293,7 +288,6 @@ const Community: React.FC = () => {
             </Button>
           </ConnectContainer>
         )}
-        {/* {viewMode === ViewMode.CARD ? cardLayout : tableLayout} */}
         {cardLayout}
         <div ref={loadMoreRef} />
       </Page>

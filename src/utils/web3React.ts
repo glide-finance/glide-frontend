@@ -13,14 +13,14 @@ const walletconnect = new WalletConnectV2Connector({
   optionalChains: [1, 56, 128],
   rpcMap: {
     1: `https://mainnet.infura.io/v3/${process.env.REACT_APP_INFURA_KEY}`,
-    20: 'https://api.elastos.io/eth',
+    20: 'https://api.elastos.io/esc',
     56: 'https://bsc-dataseed1.defibit.io/',
     128: 'https://http-mainnet.hecochain.com',
   },
   showQrModal: true,
   metadata: {
     name: 'Glide Finance',
-    description: 'DeFi on Elastos Smart Chain',
+    description: 'Swap tokens on Elastos Smart Chain',
     url: 'https://glidefinance.io',
     icons: ['https://glidefinance.io/logo.png'],
   },

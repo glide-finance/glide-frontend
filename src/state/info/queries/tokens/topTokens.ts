@@ -42,19 +42,12 @@ const fetchTopTokens = async (timestamp24hAgo: number): Promise<string[]> => {
  * Fetch top addresses by volume
  */
 const useTopTokenAddresses = (): string[] => {
-  const [topTokenAddresses, setTopTokenAddresses] = useState([])
-  const [t24h] = getDeltaTimestamps()
+  const [topTokenAddresses, setTopTokenAddresses] = useState<string[]>([])
 
   useEffect(() => {
-    const fetch = async () => {
-      const addresses = await fetchTopTokens(t24h)
-      // console.log(addresses)
-      setTopTokenAddresses(addresses)
-    }
-    if (topTokenAddresses.length === 0) {
-      fetch()
-    }
-  }, [topTokenAddresses, t24h])
+    const [t24h] = getDeltaTimestamps()
+    fetchTopTokens(t24h).then(setTopTokenAddresses)
+  }, [])
 
   return topTokenAddresses
 }

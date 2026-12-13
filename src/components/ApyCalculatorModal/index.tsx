@@ -56,7 +56,6 @@ const ApyCalculatorModal: React.FC<ApyCalculatorModalProps> = ({
   onDismiss,
   tokenPrice,
   apr,
-  displayApr,
   linkLabel,
   linkHref,
   earningTokenSymbol = 'GLIDE',

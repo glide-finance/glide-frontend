@@ -7,7 +7,7 @@ import UnsupportedCurrencyFooter from 'components/UnsupportedCurrencyFooter'
 import { RouteComponentProps } from 'react-router-dom'
 import { useTranslation } from 'contexts/Localization'
 import SwapWarningTokens from 'config/constants/swapWarningTokens'
-import { getAddress } from 'utils/addressHelpers'
+import { getAddress, getStelaAddress } from 'utils/addressHelpers'
 import { setupNetwork } from 'utils/wallet'
 import AddressInputPanel from './components/AddressInputPanel'
 import { GreyCard } from '../../components/Card'
@@ -101,6 +101,8 @@ export default function Swap({ history }: RouteComponentProps) {
       }
 
   const { onSwitchTokens, onCurrencySelection, onUserInput, onChangeRecipient } = useSwapActionHandlers()
+  const output = currencies[Field.OUTPUT]
+  const buyingStela = output instanceof Token && output.address.toLowerCase() === getStelaAddress().toLowerCase()
   const isValid = !swapInputError
   const dependentField: Field = independentField === Field.INPUT ? Field.OUTPUT : Field.INPUT
 
@@ -303,7 +305,7 @@ export default function Swap({ history }: RouteComponentProps) {
   return (
     <GradientPage>
       <AppBody>
-        <GradientHeader title={t('Exchange')} subtitle={t('Trade tokens effortlessly')} />
+        <GradientHeader title={t('Swap')} subtitle={t('Elastos Smart Chain')} />
         <Wrapper id="swap-page">
           <AutoColumn gap="md">
             <CurrencyInputPanel
@@ -347,6 +349,13 @@ export default function Swap({ history }: RouteComponentProps) {
               id="swap-currency-output"
             />
 
+            {buyingStela && (
+              <Text fontSize="14px" color="warning">
+                {t(
+                  'Glide is winding down liquid staking. Redeeming stELA for ELA requires operator processing and has no guaranteed date.',
+                )}
+              </Text>
+            )}
             {isExpertMode && recipient !== null && !showWrap ? (
               <>
                 <AutoRow justify="space-between" style={{ padding: '0 1rem' }}>

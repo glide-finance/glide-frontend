@@ -1,6 +1,8 @@
 import React from 'react'
+import { INFO_CLIENT } from 'config/constants/endpoints'
 import { Route } from 'react-router-dom'
 import { PoolUpdater, ProtocolUpdater, TokenUpdater } from 'state/info/updaters'
+import PoolReserves from './PoolReserves'
 import InfoNav from './components/InfoNav'
 import Overview from './Overview'
 import Pools from './Pools'
@@ -9,6 +11,8 @@ import Tokens from './Tokens'
 import RedirectInvalidToken from './Tokens/redirects'
 
 const Info: React.FC = () => {
+  if (!INFO_CLIENT) return <PoolReserves />
+
   return (
     <>
       <ProtocolUpdater />
